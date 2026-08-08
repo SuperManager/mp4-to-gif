@@ -93,3 +93,102 @@ MP4转GIF/
 ## 许可证
 
 [MIT](./LICENSE)
+
+---
+
+# English
+
+# MP4 to GIF (Lightweight Windows Converter)
+
+A zero-dependency, double-click-to-run Windows tool that converts MP4 (and other common video formats) into high-quality GIFs.
+
+- 🎯 **Out of the box** — the packaged `MP4-to-GIF.exe` bundles FFmpeg inside, so the target PC needs **no extra software installed**.
+- 🎨 **High quality** — by default it uses FFmpeg's `palettegen` + `paletteuse` palette pipeline (lanczos scaling + bayer dithering) for accurate colors without bloated files.
+- 🖱️ **GUI + CLI** — a friendly graphical interface, plus a `--cli` mode for headless / batch use.
+- 🪶 **Lightweight** — a single executable file with the FFmpeg binary embedded.
+
+## Features
+
+- Input: MP4 / MOV / AVI / MKV / WEBM / FLV
+- Adjustable: frame rate (FPS), output width (0 = keep original), start time, duration
+- High-quality palette mode / plain direct mode
+- Progress bar + run log + one-click "open output folder"
+
+## Quick Start (use the prebuilt exe)
+
+If you already have `MP4-to-GIF.exe` (grab it from the [Releases](https://github.com/SuperManager/mp4-to-gif/releases) page):
+
+1. Double-click to open, click **Browse…** to pick a video (the output path is filled in automatically).
+2. Tune the frame rate, width, and start/duration as needed — keep **High-quality palette** checked.
+3. Click **Start**, then **Open output folder** when done.
+
+> No exe yet? Build one from source below.
+
+## Build from Source (generate the exe yourself)
+
+Requires Windows + Python 3.10+ (the official installer ships with tkinter).
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Fetch the FFmpeg binary into ./ffmpeg/ffmpeg.exe (reuses imageio-ffmpeg, no download needed)
+python get_ffmpeg.py
+
+# 3. Package as a standalone windowed app (single file, FFmpeg embedded)
+pyinstaller --onefile --windowed --name "MP4-to-GIF" --add-binary "ffmpeg/ffmpeg.exe;." main.py
+```
+
+The resulting `dist/MP4-to-GIF.exe` is the final artifact — copy it to any Windows machine and run.
+
+> Note: this repo does **not** commit the ~80 MB `ffmpeg.exe` or build artifacts (see `.gitignore`).
+> To distribute the exe, attach it to a GitHub Release rather than committing it to git.
+
+## Command-Line Usage
+
+Great for scripts / batch processing:
+
+```bash
+MP4-to-GIF.exe --cli -i input.mp4 -o output.gif -f 15 -w 480
+```
+
+| Flag | Meaning | Default |
+| --- | --- | --- |
+| `-i/--input` | Input video (required) | — |
+| `-o/--output` | Output GIF (required) | — |
+| `-f/--fps` | Frame rate | 15 |
+| `-w/--width` | Width px (0 = original) | 480 |
+| `--start` | Start time (seconds) | 0.0 |
+| `--dur` | Duration (seconds, 0 = all) | 0.0 |
+| `--no-hq` | Disable the high-quality palette | off |
+
+Example (clip seconds 2–5, plain mode):
+
+```bash
+MP4-to-GIF.exe --cli -i demo.mp4 -o clip.gif -f 12 -w 360 --start 2 --dur 3 --no-hq
+```
+
+## Project Structure
+
+```
+MP4-to-GIF/
+├── main.py            # GUI + CLI entry point
+├── core.py            # Core conversion logic (tkinter-free, easy to test/reuse)
+├── get_ffmpeg.py      # Fetch ffmpeg.exe locally (for packaging)
+├── requirements.txt   # Dependencies
+├── .gitignore
+├── LICENSE            # MIT
+└── README.md
+```
+
+## How It Works
+
+The conversion core lives in `core.py`:
+
+- `get_ffmpeg()` locates FFmpeg by priority: same dir as the exe → PyInstaller temp dir → imageio-ffmpeg → system PATH.
+- High-quality mode runs a single filter chain `fps → scale(lanczos) → split → palettegen → paletteuse`, avoiding an intermediate palette file while keeping both quality and size in check.
+- Plain mode does `fps → scale` directly — faster, but may show color banding.
+
+## License
+
+[MIT](./LICENSE)
