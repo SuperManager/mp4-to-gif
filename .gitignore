@@ -1,0 +1,27 @@
+# ---- Python ----
+__pycache__/
+*.pyc
+venv/
+venv2/
+
+# ---- 打包产物 ----
+build/
+dist/
+*.spec
+wp1/
+wp2/
+dp1/
+final/
+
+# ---- ffmpeg 二进制（由 get_ffmpeg.py 生成，体积大，不入库） ----
+ffmpeg/ffmpeg.exe
+
+# ---- 测试 / 临时文件 ----
+*.gif
+*.mp4
+*.log
+ps_out.txt
+so.txt
+se.txt
+cli_test.gif*
+mp4gif_launch.log

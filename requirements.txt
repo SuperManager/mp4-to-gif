@@ -1,0 +1,8 @@
+# 运行 / 打包依赖
+# 注意：tkinter 随 Python 官方安装包自带，无需通过 pip 安装。
+
+# 提供 ffmpeg 二进制（打包时会内置进 exe，运行时无需单独安装 ffmpeg）
+imageio-ffmpeg>=2.9.0
+
+# 仅打包独立 exe 时需要
+pyinstaller>=6.0.0
